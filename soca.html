@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gerador de Imagem Sem PHP</title>
+
+<!-- Fonte similar -->
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background: #eee;
+  }
+  canvas {
+    max-width: 100%;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+  button {
+    padding: 10px 15px;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h2>Imagem gerada:</h2>
+<canvas id="canvas"></canvas>
+
+<button id="download">Baixar PNG</button>
+
+<script>
+/* -----------------------------------
+   PEGA O NOME DA URL ?name=XXXX
+----------------------------------- */
+const params = new URLSearchParams(window.location.search);
+const name = params.get("name") || "Sem nome";
+
+/* -----------------------------------
+   CONFIGURAÇÕES
+----------------------------------- */
+const imgSrc = "https://i.ibb.co/DP1xJ3w3/model1.png";
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+/* carrega imagem */
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+/* desenha tudo */
+async function render() {
+  const img = await loadImage(imgSrc);
+
+  canvas.width = img.width;
+  canvas.height = img.height;
+
+  // desenha imagem
+  ctx.drawImage(img, 0, 0);
+
+  // overlay escurecedor
+  ctx.fillStyle = "rgba(0,0,0,0.20)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // configura texto
+  const fontSize = 80;
+  const x = 200;
+  const y = 209;
+  const angle = -8 * Math.PI / 180;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+
+  ctx.font = `${fontSize}px 'Permanent Marker'`;
+  ctx.textBaseline = "alphabetic";
+
+  // sombra
+  ctx.fillStyle = "rgb(20,20,20)";
+  ctx.fillText(name, 2, 2);
+
+  // texto principal
+  ctx.fillStyle = "rgba(178,55,55,0.7)";
+  ctx.fillText(name, 0, 0);
+
+  ctx.restore();
+}
+
+render();
+
+/* botão baixar */
+document.getElementById("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = name + ".png";
+  a.click();
+};
+</script>
+
+</body>
+</html>
